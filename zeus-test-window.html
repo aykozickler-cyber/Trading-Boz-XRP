@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZEUS · Paper Test Window</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071116;
+      --panel: #101d24;
+      --panel-2: #14242c;
+      --line: #263a43;
+      --text: #edf5f5;
+      --muted: #91a6ad;
+      --teal: #4ce0c1;
+      --blue: #84baff;
+      --red: #ff7b82;
+      --amber: #f7c66a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 70% -10%, #12333a 0, transparent 42%), var(--bg);
+      color: var(--text);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { max-width: 1220px; margin: 0 auto; padding: 28px 24px 44px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .mark { width: 42px; height: 42px; border: 1px solid #347e79; color: var(--teal); display: grid; place-items: center; border-radius: 13px; font-size: 19px; font-weight: 800; box-shadow: inset 0 0 20px #163c3b; }
+    h1 { margin: 0; font-size: 20px; letter-spacing: .12em; }
+    .subtitle { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #347e79; color: var(--teal); background: #102b2b; padding: 7px 11px; border-radius: 999px; font-size: 11px; font-weight: 750; letter-spacing: .08em; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+    .warning { border: 1px solid #755c31; background: #2a2419; color: #f2d394; border-radius: 12px; padding: 12px 15px; margin-bottom: 18px; font-size: 12px; }
+    .warning strong { color: #ffe4a3; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .card { background: linear-gradient(155deg, #14242b, #0d191f); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 12px 36px #0000001c; }
+    .stat { padding: 15px 17px; min-height: 94px; }
+    .label { text-transform: uppercase; letter-spacing: .09em; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .value { font-size: 23px; font-weight: 730; letter-spacing: -.03em; margin-top: 8px; }
+    .hint { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(295px, .85fr); gap: 14px; }
+    .chart-card, .agent-card, .activity-card { padding: 17px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .small { color: var(--muted); font-size: 11px; }
+    .tabs { display: flex; gap: 5px; background: #09151a; padding: 4px; border: 1px solid var(--line); border-radius: 9px; }
+    .tab { cursor: pointer; border: 0; padding: 6px 10px; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; }
+    .tab.active { background: #243941; color: var(--text); }
+    canvas { width: 100%; height: 290px; display: block; }
+    .legend { display: flex; gap: 17px; color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; background: var(--teal); vertical-align: middle; margin-right: 6px; }
+    .legend span + span::before { background: var(--blue); }
+    .agent-card { display: flex; flex-direction: column; }
+    .agent-status { display: flex; align-items: center; gap: 10px; padding: 12px; background: #0a161b; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 13px; }
+    .agent-status .dot { color: var(--amber); flex: 0 0 auto; }
+    .agent-status strong { font-size: 12px; display: block; }
+    .agent-status small { color: var(--muted); font-size: 10px; }
+    .decision-box { border-left: 2px solid var(--teal); padding: 10px 12px; background: #102126; border-radius: 0 9px 9px 0; min-height: 82px; margin: 3px 0 14px; }
+    .decision-title { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .decision { font-size: 16px; font-weight: 760; margin: 5px 0 2px; }
+    .reason { color: #bac9cd; font-size: 11px; }
+    .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 2px 0 15px; }
+    .limit { background: #0a161b; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; }
+    .limit b { display: block; font-size: 12px; }
+    .limit small { color: var(--muted); font-size: 10px; }
+    .controls { display: flex; gap: 8px; margin-top: auto; }
+    button.primary, button.secondary { cursor: pointer; border-radius: 9px; padding: 10px 13px; font: inherit; font-size: 12px; font-weight: 700; }
+    button.primary { flex: 1; background: var(--teal); border: 1px solid var(--teal); color: #06201c; }
+    button.primary:hover { background: #75efd4; }
+    button.secondary { background: #182a32; color: var(--text); border: 1px solid var(--line); }
+    button:disabled { opacity: .55; cursor: default; }
+    .activity-card { margin-top: 14px; }
+    .activity-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th { color: var(--muted); text-transform: uppercase; font-size: 9px; letter-spacing: .08em; font-weight: 700; text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 8px; border-bottom: 1px solid #203039; font-size: 11px; }
+    .badge { display: inline-block; border-radius: 5px; padding: 3px 6px; font-size: 9px; font-weight: 800; letter-spacing: .05em; }
+    .buy { color: var(--teal); background: #15362f; }
+    .sell { color: var(--red); background: #3a2229; }
+    .hold { color: var(--muted); background: #1d2b31; }
+    .footer-note { color: var(--muted); text-align: center; margin-top: 19px; font-size: 10px; }
+    @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, 1fr); } .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .shell { padding: 18px 12px 28px; } header { align-items: flex-start; flex-direction: column; } .stats { gap: 8px; } .value { font-size: 20px; } canvas { height: 220px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">Z</div>
+        <div><h1>ZEUS <span style="color:var(--teal)">/</span> PAPER LAB</h1><div class="subtitle">XRP · XLM · bounded simulation</div></div>
+      </div>
+      <div class="pill"><span class="dot"></span> TEST MODE · NO EXCHANGE ORDERS</div>
+    </header>
+
+    <div class="warning"><strong>Offline scenario replay.</strong> Uses generated sample candles and ZEUS's moving-average fallback. It does not call Claude, connect to OKX, or use live prices. Results are illustrative, not a forecast.</div>
+
+    <section class="stats">
+      <div class="card stat"><div class="label">Simulated equity</div><div class="value" id="equity">$100.00</div><div class="hint" id="equityHint">Starting paper bankroll</div></div>
+      <div class="card stat"><div class="label">Paper cash</div><div class="value" id="cash">$100.00</div><div class="hint">USDT available in replay</div></div>
+      <div class="card stat"><div class="label">XRP position</div><div class="value" id="xrpPos">$0.00</div><div class="hint" id="xrpQty">0 XRP</div></div>
+      <div class="card stat"><div class="label">XLM position</div><div class="value" id="xlmPos">$0.00</div><div class="hint" id="xlmQty">0 XLM</div></div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card chart-card">
+        <div class="card-head">
+          <div><h2>Generated candle path</h2><div class="small" id="chartMeta">Replay has not started</div></div>
+          <div class="tabs"><button class="tab active" data-asset="XRP">XRP</button><button class="tab" data-asset="XLM">XLM</button></div>
+        </div>
+        <canvas id="chart" aria-label="Synthetic price chart"></canvas>
+        <div class="legend"><span>Generated price</span><span>Fast average</span></div>
+      </div>
+
+      <aside class="card agent-card">
+        <div class="card-head"><div><h2>Decision engine</h2><div class="small">What ZEUS is using in this test</div></div><span class="badge hold">SIMULATED</span></div>
+        <div class="agent-status"><span class="dot"></span><div><strong>Claude not connected</strong><small>Current workspace Python is 3.9; Claude SDK needs 3.10+</small></div></div>
+        <div class="decision-box"><div class="decision-title">Latest replay decision</div><div class="decision" id="decision">Waiting for replay</div><div class="reason" id="reason">Press “Run scenario” to step through generated candles.</div></div>
+        <div class="limits">
+          <div class="limit"><b>$50 / pair</b><small>Allocation cap</small></div>
+          <div class="limit"><b>$10 / order</b><small>Order cap</small></div>
+          <div class="limit"><b>&lt; $50</b><small>Stop threshold</small></div>
+          <div class="limit"><b>90 days</b><small>Maximum run</small></div>
+        </div>
+        <div class="controls"><button class="primary" id="run">▶ Run scenario</button><button class="secondary" id="step">Step</button><button class="secondary" id="reset">Reset</button></div>
+      </aside>
+    </section>
+
+    <section class="card activity-card">
+      <div class="activity-head"><div><h2>Replay activity</h2><div class="small">Sample signals and paper fills; no real orders</div></div><span class="small" id="progress">0 / 84 candles</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Step</th><th>Pair</th><th>Signal</th><th>Sample price</th><th>Paper action</th><th>Equity</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="small">No replay yet</td></tr></tbody></table></div>
+    </section>
+    <div class="footer-note">This is a user-interface demo with deterministic SMA signals—not Claude's opinion, a backtest, or a profitability claim.</div>
+  </main>
+<script>
+  const FAST = 9, SLOW = 21, ORDER_CAP = 10, ASSET_CAP = 50, START = 100, FLOOR = 50, GOAL = 1000000;
+  const N = 84;
+  const symbols = { XRP: 'XRP/USDT', XLM: 'XLM/USDT' };
+  function makeSeries(base, percentMoves) {
+    const values = [base];
+    for (const move of percentMoves) values.push(Math.max(base * 0.1, values[values.length - 1] * (1 + move)));
+    return values;
+  }
+  const upDown = Array.from({length: N}, (_, i) => i < 25 ? -0.009 : i < 47 ? 0.012 : i < 64 ? -0.014 : 0.009);
+  const downUp = Array.from({length: N}, (_, i) => i < 28 ? -0.007 : i < 50 ? 0.011 : i < 66 ? -0.012 : 0.008);
+  const series = { XRP: makeSeries(0.62, upDown), XLM: makeSeries(0.105, downUp) };
+  const state = { i: 0, selected: 'XRP', cash: START, assets: { XRP: 0, XLM: 0 }, last: { XRP: 0, XLM: 0 }, halted: false, timer: null };
+  const $ = (id) => document.getElementById(id);
+  const money = (x) => '$' + Number(x).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  function sma(values, period) { return values.slice(-period).reduce((a,b) => a+b, 0) / period; }
+  function signalAt(asset, i) {
+    const closes = series[asset].slice(0, i + 1);
+    if (closes.length < SLOW + 1) return 'hold';
+    const prev = closes.slice(0, -1);
+    const pf = sma(prev, FAST), ps = sma(prev, SLOW), cf = sma(closes, FAST), cs = sma(closes, SLOW);
+    if (pf <= ps && cf > cs) return 'buy';
+    if (pf >= ps && cf < cs) return 'sell';
+    return 'hold';
+  }
+  function equityAt(i) { return state.cash + ['XRP','XLM'].reduce((sum,a) => sum + state.assets[a] * series[a][i], 0); }
+  function updateStats() {
+    const i = Math.max(0, Math.min(state.i - 1, N - 1));
+    const equity = equityAt(i);
+    $('equity').textContent = money(equity);
+    $('cash').textContent = money(state.cash);
+    for (const a of ['XRP','XLM']) {
+      const val = state.assets[a] * series[a][i];
+      $(a.toLowerCase() + 'Pos').textContent = money(val);
+      $(a.toLowerCase() + 'Qty').textContent = state.assets[a].toFixed(4) + ' ' + a;
+    }
+    $('equityHint').textContent = state.halted ? 'Stopped by a configured guard' : `Paper replay · step ${state.i} of ${N}`;
+    $('progress').textContent = `${state.i} / ${N} candles`;
+  }
+  function addRow(i, asset, signal, price, action) {
+    const row = document.createElement('tr');
+    const cls = signal === 'buy' ? 'buy' : signal === 'sell' ? 'sell' : 'hold';
+    row.innerHTML = `<td>${String(i + 1).padStart(2,'0')}</td><td>${symbols[asset]}</td><td><span class="badge ${cls}">${signal.toUpperCase()}</span></td><td>${money(price)}</td><td>${action}</td><td>${money(equityAt(i))}</td>`;
+    const body = $('rows');
+    if (body.querySelector('td[colspan]')) body.innerHTML = '';
+    body.prepend(row);
+  }
+  function stepOnce() {
+    if (state.halted || state.i >= N) { stopTimer(); return; }
+    const i = state.i;
+    const order = ['XRP','XLM'];
+    for (const asset of order) {
+      const price = series[asset][i];
+      const sig = signalAt(asset, i);
+      let action = 'No order';
+      const posValue = state.assets[asset] * price;
+      const grossExposure = ['XRP','XLM'].reduce((sum,a) => sum + state.assets[a] * series[a][i], 0);
+      if (sig === 'buy') {
+        const other = asset === 'XRP' ? 'XLM' : 'XRP';
+        const reserved = Math.max(0, ASSET_CAP - state.assets[other] * series[other][i]);
+        const spend = Math.min(ORDER_CAP, state.cash, Math.max(0, ASSET_CAP - posValue), Math.max(0, START - grossExposure), Math.max(0, state.cash - reserved));
+        if (spend > 0) { state.cash -= spend; state.assets[asset] += spend / price; action = `Paper buy ${money(spend)}`; state.last[asset] = price; }
+      } else if (sig === 'sell' && state.assets[asset] > 0) {
+        const value = Math.min(ORDER_CAP, posValue);
+        if (value > 0) { state.assets[asset] -= value / price; state.cash += value; action = `Paper sell ${money(value)}`; }
+      }
+      if (i % 7 === 0 || sig !== 'hold' || action !== 'No order') {
+        addRow(i, asset, sig, price, action);
+        if (sig !== 'hold') {
+          $('decision').textContent = `${asset} · ${sig.toUpperCase()}`;
+          $('reason').textContent = action === 'No order' ? 'Signal observed, but allocation or cash limits blocked an order.' : action + ' under the replay limits.';
+        }
+      }
+    }
+    state.i += 1;
+    const equity = equityAt(Math.min(state.i - 1, N - 1));
+    if (equity < FLOOR) { state.halted = true; $('decision').textContent = 'STOP · equity below $50'; $('reason').textContent = 'No more paper orders are simulated.'; stopTimer(); }
+    if (equity >= GOAL) { state.halted = true; $('decision').textContent = 'GOAL · $1,000,000'; $('reason').textContent = 'Goal reached in the replay.'; stopTimer(); }
+    updateStats(); drawChart();
+    if (state.i >= N) { stopTimer(); $('chartMeta').textContent = `Replay complete · final equity ${money(equity)}`; }
+  }
+  function stopTimer() { if (state.timer) clearInterval(state.timer); state.timer = null; $('run').textContent = '▶ Run scenario'; }
+  function run() { if (state.timer) { stopTimer(); return; } if (state.i >= N || state.halted) reset(); $('run').textContent = 'Ⅱ Pause'; state.timer = setInterval(stepOnce, 180); }
+  function reset() {
+    stopTimer(); state.i = 0; state.cash = START; state.assets = {XRP:0, XLM:0}; state.last = {XRP:0, XLM:0}; state.halted = false;
+    $('rows').innerHTML = '<tr><td colspan="6" class="small">No replay yet</td></tr>';
+    $('decision').textContent = 'Waiting for replay'; $('reason').textContent = 'Press “Run scenario” to step through generated candles.';
+    $('chartMeta').textContent = 'Replay has not started'; updateStats(); drawChart();
+  }
+  function drawChart() {
+    const canvas = $('chart'), rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, rect.width * dpr); canvas.height = Math.max(1, rect.height * dpr);
+    const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+    const w=rect.width, h=rect.height, pad={l:48,r:12,t:12,b:24};
+    const values=series[state.selected].slice(0,Math.max(2,state.i));
+    const lo=Math.min(...values), hi=Math.max(...values), span=Math.max(hi-lo,hi*.01);
+    ctx.clearRect(0,0,w,h); ctx.font='10px system-ui'; ctx.strokeStyle='#263a43'; ctx.fillStyle='#91a6ad'; ctx.lineWidth=1;
+    for(let n=0;n<5;n++){const y=pad.t+(h-pad.t-pad.b)*n/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillText((hi-span*n/4).toFixed(state.selected==='XRP'?3:4),4,y+3);}
+    function drawLine(vals,color,width){ctx.beginPath(); vals.forEach((v,j)=>{const x=pad.l+(w-pad.l-pad.r)*(j/Math.max(1,values.length-1));const y=pad.t+(h-pad.t-pad.b)*(1-(v-lo)/span);j?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+    drawLine(values,'#4ce0c1',2);
+    if(values.length>=FAST){const avg=values.map((_,j)=>j+1>=FAST?sma(values.slice(0,j+1),FAST):null);const points=avg.map((v,j)=>v===null?null:{v,j}).filter(Boolean);if(points.length>1){ctx.beginPath();points.forEach(({v,j},k)=>{const x=pad.l+(w-pad.l-pad.r)*(j/Math.max(1,values.length-1));const y=pad.t+(h-pad.t-pad.b)*(1-(v-lo)/span);k?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle='#84baff';ctx.lineWidth=1.5;ctx.stroke();}}
+    $('chartMeta').textContent = state.i ? `${state.selected}/USDT · synthetic candle ${Math.min(state.i,N)} of ${N}` : 'Generated sample only · no market feed';
+  }
+  $('run').addEventListener('click',run); $('step').addEventListener('click',()=>{stopTimer();stepOnce();}); $('reset').addEventListener('click',reset);
+  document.querySelectorAll('.tab').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));button.classList.add('active');state.selected=button.dataset.asset;drawChart();}));
+  window.addEventListener('resize',drawChart);
+  updateStats(); drawChart();
+</script>
+</body>
+</html>

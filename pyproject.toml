@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xrp-xlm-okx-bot"
+version = "0.1.0"
+description = "A guarded example spot trading bot for XRP and XLM on OKX"
+requires-python = ">=3.9"
+dependencies = ["ccxt>=4.4,<5", "python-dotenv>=1.0,<2"]
+
+[project.optional-dependencies]
+claude = ["claude-agent-sdk>=0.2.189,<0.3; python_version >= '3.10'"]
+
+[project.scripts]
+xrp-xlm-bot = "xrp_xlm_bot.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
